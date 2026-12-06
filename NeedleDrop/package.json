@@ -61,6 +61,6 @@
     "core-js-pure@3.49.0": true
   },
   "overrides": {
-    "minimatch": "^11.0.8"
+    "minimatch": "^11.0.10"
   }
 }
