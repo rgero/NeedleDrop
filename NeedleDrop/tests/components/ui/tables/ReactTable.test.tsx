@@ -134,6 +134,64 @@ describe("ReactTable", () => {
     );
   });
 
+  it("sorts when the empty area of a column header is clicked", () => {
+    const settingsWithNoPlaylogSort = {
+      ...DefaultSettings,
+      sortModels: {
+        ...DefaultSettings.sortModels,
+        playlogs: [],
+      },
+    };
+
+    mockedUseUserContext.mockReturnValue(
+      createContext({ getCurrentUserSettings: () => settingsWithNoPlaylogSort }),
+    );
+
+    render(
+      <ReactTable
+        columns={columns}
+        data={[{ id: 1, artist: "Aphex Twin" }]}
+        settingsColumn="playlogs"
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("columnheader", { name: "Artist" }));
+
+    expect(mockUpdateCurrentUserSettings).toHaveBeenCalledWith(
+      expect.objectContaining({
+        sortModels: expect.objectContaining({
+          playlogs: [{ field: "artist", sort: "asc" }],
+        }),
+      }),
+    );
+  });
+
+  it("keeps the sort icon after the complete header label with a small gap", () => {
+    const headerColumns = [
+      columnHelper.accessor("artist", {
+        header: "Play Count",
+        size: 120,
+        cell: (info) => info.getValue(),
+      }),
+    ];
+
+    render(
+      <ReactTable
+        columns={headerColumns}
+        data={[]}
+        settingsColumn="vinyls"
+      />,
+    );
+
+    const columnHeader = screen.getByRole("columnheader", { name: "Play Count" });
+    const sortIcon = columnHeader.querySelector(".MuiTableSortLabel-icon");
+
+    expect(sortIcon).not.toBeNull();
+    expect(window.getComputedStyle(sortIcon!).position).toBe("static");
+    expect(window.getComputedStyle(sortIcon!).marginLeft).toBe("0px");
+    expect(window.getComputedStyle(sortIcon!.parentElement!).gap).toBe("4px");
+  });
+
   it.each([
     ["f_date_value_month=3&f_date_value_day=15", ["Anniversary 2020", "Anniversary 2024"]],
     ["f_date_value_year=2024", ["Anniversary 2024", "End of year"]],

@@ -80,7 +80,7 @@ const vinylColumns = [
   }),
   columnHelper.accessor("playCount", {
     header: "Play Count",
-    size: 100,
+    size: 120,
     cell: info => info.getValue(),
     meta: {
       filterVariant: "number",

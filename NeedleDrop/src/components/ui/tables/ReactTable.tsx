@@ -44,7 +44,7 @@ const tableDetailRouteByKey: Record<TableKeys, string> = {
   wantedItems: "/wantlist",
 };
 
-const resolveColumnId = <T,>(columnDef: ColumnDef<T, any>): string | null => {
+const resolveColumnId = <T,>(columnDef: ColumnDef<T, unknown>): string | null => {
   if (typeof columnDef.id === "string") {
     return columnDef.id;
   }
@@ -280,7 +280,7 @@ const ReactTable = <T,>({ columns, data, settingsColumn, getRowSx }: ReactTableP
         return true;
       }
 
-      let matches = false;
+      let matches;
 
       if (filterText.includes(",")) {
         const filterTerms = filterText
@@ -368,6 +368,7 @@ const ReactTable = <T,>({ columns, data, settingsColumn, getRowSx }: ReactTableP
     });
   };
 
+  // eslint-disable-next-line react-hooks/incompatible-library -- TanStack returns a non-memoizable table instance.
   const table = useReactTable({
     columns,
     data,
@@ -414,30 +415,39 @@ const ReactTable = <T,>({ columns, data, settingsColumn, getRowSx }: ReactTableP
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => {
                   const isSorted = header.column.getIsSorted();
+                  const handleSortClick = header.column.getToggleSortingHandler();
+
                   return (
                     <StyledTableCell
                       key={header.id}
                       sortDirection={isSorted}
-                      sx={{ width: header.getSize() }}
+                      onClick={handleSortClick}
+                      sx={{
+                        width: header.getSize(),
+                        cursor: header.column.getCanSort() ? "pointer" : undefined,
+                      }}
                     >
                       <TableSortLabel
                         active={!!isSorted}
                         direction={isSorted || "asc"}
-                        onClick={header.column.getToggleSortingHandler()}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          handleSortClick?.(event);
+                        }}
                         sx={{
                           color: "inherit !important",
                           whiteSpace: "nowrap",
                           maxWidth: "100%",
-                          overflow: "hidden",
-                          position: "relative",
-                          paddingRight: "24px",
+                          overflow: "visible",
+                          alignItems: "center",
+                          gap: "4px",
                           "& .MuiTableSortLabel-icon": {
                             color: "inherit !important",
-                            position: "absolute",
-                            right: 2,
+                            position: "static",
                             width: 18,
                             height: 18,
-                            marginLeft: 0,
+                            margin: 0,
+                            flexShrink: 0,
                           },
                         }}
                       >
