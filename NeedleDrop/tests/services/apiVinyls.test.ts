@@ -205,6 +205,34 @@ describe("apiVinyls", () => {
     });
   });
 
+  it("allows creating separate copies with the same artist and album", async () => {
+    const copy: Omit<Vinyl, "id"> = {
+      artist: "Magic Sword",
+      album: "Vol 1",
+      purchaseDate: new Date("2024-02-03T12:00:00"),
+      purchaseLocation: null,
+      owners: [],
+      purchasedBy: [],
+      likedBy: [],
+      length: 0,
+      doubleLP: false,
+      tags: [],
+    };
+
+    await createVinyl(copy);
+    await createVinyl(copy);
+
+    expect(insertMock).toHaveBeenCalledTimes(2);
+    expect(insertMock).toHaveBeenNthCalledWith(1, expect.objectContaining({
+      artist: "Magic Sword",
+      album: "Vol 1",
+    }));
+    expect(insertMock).toHaveBeenNthCalledWith(2, expect.objectContaining({
+      artist: "Magic Sword",
+      album: "Vol 1",
+    }));
+  });
+
   it("omits derived vinyl fields from the database payload", async () => {
     await updateVinyl(12, {
       artist: "Rise Against",

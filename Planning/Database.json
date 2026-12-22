@@ -439,12 +439,6 @@
             "definition": "CREATE UNIQUE INDEX vinyls_pkey ON public.vinyls USING btree (id)"
         },
         {
-            "name": "vinyls_unique_album_artist",
-            "table": "vinyls",
-            "schema": "public",
-            "definition": "CREATE UNIQUE INDEX vinyls_unique_album_artist ON public.vinyls USING btree (artist, album)"
-        },
-        {
             "name": "searching_for_pkey",
             "table": "wanted_items",
             "schema": "public",
@@ -638,14 +632,6 @@
             "schema": "public",
             "definition": "FOREIGN KEY (purchase_location) REFERENCES locations(id)",
             "referenced_table": "locations"
-        },
-        {
-            "name": "vinyls_unique_album_artist",
-            "type": "unique",
-            "table": "vinyls",
-            "schema": "public",
-            "definition": "UNIQUE (artist, album)",
-            "referenced_table": null
         },
         {
             "name": "searching_for_pkey",

@@ -255,6 +255,32 @@ describe("LocationForm", () => {
 });
 
 describe("VinylForm", () => {
+  it("can submit two independent copies with the same artist and album", async () => {
+    const firstRender = render(<VinylForm />);
+
+    fireEvent.change(screen.getByPlaceholderText("Enter artist name"), { target: { value: "Magic Sword" } });
+    fireEvent.change(screen.getByPlaceholderText("Enter album name"), { target: { value: "Vol 1" } });
+    fireEvent.click(screen.getAllByRole("button", { name: /create/i })[1]);
+
+    await waitFor(() => {
+      expect(mockVinylContext.createVinyl).toHaveBeenCalledTimes(1);
+    });
+
+    firstRender.unmount();
+    render(<VinylForm />);
+    fireEvent.change(screen.getByPlaceholderText("Enter artist name"), { target: { value: "Magic Sword" } });
+    fireEvent.change(screen.getByPlaceholderText("Enter album name"), { target: { value: "Vol 1" } });
+    fireEvent.click(screen.getAllByRole("button", { name: /create/i })[1]);
+
+    await waitFor(() => {
+      expect(mockVinylContext.createVinyl).toHaveBeenCalledTimes(2);
+      expect(mockVinylContext.createVinyl).toHaveBeenLastCalledWith(expect.objectContaining({
+        artist: "Magic Sword",
+        album: "Vol 1",
+      }));
+    });
+  });
+
   it.each(["2011-03-15", ""])("updates an existing vinyl's release date to '%s'", async (value) => {
     const vinyl = {
       ...mockVinylContext.vinyls[0],
