@@ -81,6 +81,28 @@ describe("ColumnFilterDialog partial dates", () => {
     expect(setSearchParams.mock.calls[0][0].has("f_date_value_month")).toBe(false);
   });
 
+  it("applies filled fields and closes when Enter is pressed", () => {
+    searchParams = new URLSearchParams("page=2");
+    render(<ColumnFilterDialog />);
+    const yearInput = screen.getByRole("spinbutton", { name: "Year" });
+    fireEvent.change(yearInput, { target: { value: "2024" } });
+    fireEvent.keyDown(yearInput, { key: "Enter" });
+    const output = setSearchParams.mock.calls.at(-1)?.[0] as URLSearchParams;
+    expect(output.get("f_date_value_year")).toBe("2024");
+    expect(output.get("page")).toBe("2");
+    expect(closeColumnFilterDialog).toHaveBeenCalledOnce();
+  });
+
+  it("does not apply or close when Enter is pressed with an invalid date", () => {
+    render(<ColumnFilterDialog />);
+    choose("Month", "February");
+    const dayInput = screen.getByRole("spinbutton", { name: "Day" });
+    fireEvent.change(dayInput, { target: { value: "30" } });
+    fireEvent.keyDown(dayInput, { key: "Enter" });
+    expect(setSearchParams).not.toHaveBeenCalled();
+    expect(closeColumnFilterDialog).not.toHaveBeenCalled();
+  });
+
   it("restores full-date and partial filters when reopened", () => {
     searchParams = new URLSearchParams("f_date_value=2024-03-15");
     const { rerender } = render(<ColumnFilterDialog />);

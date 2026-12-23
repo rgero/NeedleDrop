@@ -441,6 +441,24 @@ const ColumnFilterDialog = () => {
       fullScreen={isMobile}
       open={columnFilterDialogOpen}
       onClose={handleClose}
+      component="form"
+      onSubmit={(event) => {
+        event.preventDefault();
+        handleApply();
+      }}
+      onKeyDown={(event) => {
+        if (event.key !== "Enter" || event.nativeEvent.isComposing) {
+          return;
+        }
+
+        const target = event.target as HTMLElement;
+        if (target.closest("button, a, [role='menuitem']")) {
+          return;
+        }
+
+        event.preventDefault();
+        handleApply();
+      }}
       fullWidth
       maxWidth="sm"
       slots={{ transition: Fade }}
