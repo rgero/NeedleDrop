@@ -2,11 +2,11 @@ import supabase from './supabase';
 
 const REDIRECT_URL = import.meta.env.VITE_REDIRECT_URL;
 
-export const signInWithGoogle = async (): Promise<void> => {
+export const signInWithGoogle = async (redirectTo?: string): Promise<void> => {
   const { error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: {
-      redirectTo: REDIRECT_URL,
+      redirectTo: redirectTo ?? REDIRECT_URL,
     },
   });
 

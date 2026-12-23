@@ -6,7 +6,7 @@ export interface AuthContextType {
   user: User | null;
   isLoading: boolean;
   isFetching: boolean;
-  loginWithGoogle: () => Promise<void>;
+  loginWithGoogle: (redirectTo?: string) => Promise<void>;
   logout: () => Promise<void>;
 }
 

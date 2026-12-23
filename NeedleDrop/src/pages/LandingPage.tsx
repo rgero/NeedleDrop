@@ -3,10 +3,26 @@ import { Box, Button, Card, CardContent, Grid, Stack, Typography, useTheme } fro
 import type { Theme } from "@mui/material/styles";
 import { useAuthenticationContext } from "@context/authentication/AuthenticationContext";
 import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
 
 const LandingPage = () => {
   const theme: Theme = useTheme();
   const { loginWithGoogle } = useAuthenticationContext();
+  const location = useLocation();
+
+  const handleLogin = () => {
+    const state = location.state as { from?: { pathname: string; search?: string; hash?: string } } | null;
+    const from = state?.from;
+
+    if (!from?.pathname?.startsWith("/") || from.pathname.startsWith("//")) {
+      void loginWithGoogle();
+      return;
+    }
+
+    void loginWithGoogle(
+      `${window.location.origin}${from.pathname}${from.search ?? ""}${from.hash ?? ""}`
+    );
+  };
   
   useEffect(() => {
     document.body.style.background = `url('/background.jpg') center/cover no-repeat fixed`;
@@ -41,7 +57,7 @@ const LandingPage = () => {
             </Box>
             
             <Box sx={{ display: "flex", justifyContent: "center", mt: 1 }}>
-              <Button variant="contained" color="primary" onClick={loginWithGoogle}>
+              <Button variant="contained" color="primary" onClick={handleLogin}>
                 Login
               </Button>
             </Box>
